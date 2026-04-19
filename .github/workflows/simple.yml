@@ -1,0 +1,37 @@
+name: Simple CI with .NET
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore DotNetApp/DotNetApp.csproj
+
+      - name: Build
+        run: dotnet build DotNetApp/DotNetApp.csproj --no-restore
+
+      - name: Run App
+        run: dotnet run --project DotNetApp/DotNetApp.csproj
+
+      - name: Publish
+        run: dotnet publish DotNetApp/DotNetApp.csproj -c Release -o output
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-app
+          path: output
